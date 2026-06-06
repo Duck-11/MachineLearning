@@ -1,0 +1,427 @@
+
+<style>
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.5rem}
+  .tab{padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;font-size:13px;transition:all .15s}
+  .tab.active{background:var(--color-background-info);color:var(--color-text-info);border-color:var(--color-border-info)}
+  .section{display:none}.section.active{display:block}
+  .block{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:1rem;overflow:hidden}
+  .block-header{padding:10px 16px;background:var(--color-background-secondary);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .block-header:hover{background:var(--color-background-tertiary)}
+  .step-label{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px;white-space:nowrap}
+  .step-load{background:var(--color-background-warning);color:var(--color-text-warning)}
+  .step-split{background:var(--color-background-info);color:var(--color-text-info)}
+  .step-train{background:#eaf3de;color:#3B6D11}
+  .step-eval{background:var(--color-background-danger);color:var(--color-text-danger)}
+  .step-scale{background:#fbeaf0;color:#993556}
+  .step-prep{background:#e6f1fb;color:#185FA5}
+  .block-title{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+  .chevron{font-size:12px;color:var(--color-text-tertiary);transition:transform .2s}
+  .chevron.open{transform:rotate(180deg)}
+  .block-body{padding:14px 16px;display:none;border-top:0.5px solid var(--color-border-tertiary)}
+  .block-body.open{display:block}
+  pre{background:var(--color-background-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;font-size:12px;overflow-x:auto;margin:8px 0 12px;line-height:1.6;color:var(--color-text-primary)}
+  .why{font-size:13px;color:var(--color-text-secondary);line-height:1.7;margin:0 0 10px}
+  .analogy{background:var(--color-background-warning);border-radius:var(--border-radius-md);padding:10px 12px;font-size:13px;color:var(--color-text-secondary);margin:8px 0;line-height:1.6}
+  .data-pill{display:inline-block;background:var(--color-background-success);color:var(--color-text-success);border-radius:8px;padding:2px 8px;font-size:12px;margin:2px}
+  .warn{background:var(--color-background-danger);color:var(--color-text-danger);border-radius:var(--border-radius-md);padding:8px 12px;font-size:13px;margin:8px 0}
+  .tip{background:var(--color-background-info);color:var(--color-text-info);border-radius:var(--border-radius-md);padding:8px 12px;font-size:13px;margin:8px 0}
+  h4{font-size:13px;font-weight:500;margin:12px 0 4px;color:var(--color-text-primary)}
+</style>
+
+<h2 class="sr-only">Giải thích code Machine Learning từng bước</h2>
+
+<div class="tabs">
+  <button class="tab active" onclick="show('linear')">📈 Linear Regression</button>
+  <button class="tab" onclick="show('logistic')">🔵 Logistic Regression</button>
+  <button class="tab" onclick="show('knn')">🌿 KNN</button>
+  <button class="tab" onclick="show('kmeans')">🔵 K-Means</button>
+</div>
+
+<!-- ===== LINEAR REGRESSION ===== -->
+<div id="linear" class="section active">
+
+  <div class="block">
+    <div class="block-header" onclick="tog(this)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="step-label step-load">Bước 1</span>
+        <span class="block-title">Đọc dữ liệu</span>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="block-body open">
+      <pre>df = pd.read_csv('LinearRegression_CongNghiep.csv')</pre>
+      <p class="why">Đọc file CSV vào một <strong>DataFrame</strong> — kiểu dữ liệu giống bảng Excel trong Python. File này có 330 dòng, 2 cột:</p>
+      <div><span class="data-pill">Số công nhân (5–50)</span> <span class="data-pill">Sản lượng/ngày (1–275 sản phẩm)</span></div>
+      <div class="analogy">📦 Hình dung df như một bảng tính: mỗi hàng là 1 ngày sản xuất, cột 1 là số công nhân hôm đó, cột 2 là số sản phẩm làm ra.</div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header" onclick="tog(this)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="step-label step-prep">Bước 2</span>
+        <span class="block-title">Tách X và y</span>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="block-body open">
+      <pre>X = df[['Số công nhân']]      # Ma trận đặc trưng (feature)
+y = df['Sản lượng/ngày']     # Biến mục tiêu (target)</pre>
+      <p class="why">Tách dữ liệu thành 2 phần: <strong>X</strong> là thứ mình biết trước (đầu vào), <strong>y</strong> là thứ mình muốn dự báo (đầu ra).</p>
+      <div class="tip">💡 X phải là 2 ngoặc vuông <code>df[['cột']]</code> để ra dạng ma trận (2D), còn y chỉ cần 1 ngoặc <code>df['cột']</code> vì là 1 chiều.</div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header" onclick="tog(this)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="step-label step-split">Bước 3</span>
+        <span class="block-title">Chia Train / Test 80:20</span>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="block-body open">
+      <pre>X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)</pre>
+      <p class="why">Chia 330 dòng thành 2 phần:</p>
+      <div><span class="data-pill">Train: 264 dòng (80%) — mô hình học từ đây</span></div>
+      <div style="margin-top:4px"><span class="data-pill">Test: 66 dòng (20%) — dùng để kiểm tra</span></div>
+      <div class="analogy">📚 Giống như ôn thi: 80% đề cũ để luyện, 20% để tự kiểm tra xem học được gì. Nếu học trên toàn bộ rồi test lại chính nó thì điểm luôn cao nhưng không phản ánh thực tế.</div>
+      <div class="tip">💡 <code>random_state=42</code>: cố định cách xáo trộn ngẫu nhiên để mỗi lần chạy ra cùng kết quả. Con số 42 không có ý nghĩa đặc biệt, chỉ là quy ước phổ biến.</div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header" onclick="tog(this)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="step-label step-train">Bước 4</span>
+        <span class="block-title">Huấn luyện mô hình</span>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="block-body open">
+      <pre>reg_model = LinearRegression()
+reg_model.fit(X_train, y_train)</pre>
+      <p class="why"><code>LinearRegression()</code> tạo ra một mô hình rỗng. <code>.fit()</code> là bước học — mô hình tìm đường thẳng tốt nhất dạng:</p>
+      <pre>Sản lượng = a × (Số công nhân) + b</pre>
+      <p class="why">Thuật toán tự tính <strong>a</strong> (hệ số góc) và <strong>b</strong> (hệ số chặn) sao cho tổng sai số bình phương nhỏ nhất.</p>
+      <div class="analogy">📏 Hình dung: vẽ một đường thẳng qua 264 điểm dữ liệu sao cho khoảng cách từ các điểm đến đường là nhỏ nhất.</div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header" onclick="tog(this)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="step-label step-eval">Bước 5</span>
+        <span class="block-title">Dự báo và đánh giá</span>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="block-body open">
+      <pre>y_pred = reg_model.predict(X_test)
+
+mse = mean_squared_error(y_test, y_pred)
+r2  = r2_score(y_test, y_pred)</pre>
+      <p class="why"><code>.predict()</code> đưa 66 dòng test vào mô hình để ra con số dự báo. Sau đó so sánh với giá trị thật <code>y_test</code>:</p>
+      <h4>MSE — Mean Squared Error</h4>
+      <p class="why">Tính trung bình của (giá trị thật − dự báo)². MSE càng nhỏ càng tốt. Đơn vị là (sản phẩm)² nên khó đọc trực tiếp.</p>
+      <h4>R² — Hệ số xác định</h4>
+      <p class="why">Từ 0 đến 1. R² = 0.85 nghĩa là mô hình giải thích được 85% sự biến động của sản lượng. Còn lại 15% do yếu tố khác không có trong dữ liệu.</p>
+      <div class="analogy">🎯 R² = 0 → mô hình vô dụng như đoán mò. R² = 1 → dự báo hoàn hảo. Trong thực tế R² > 0.7 là tốt.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== LOGISTIC REGRESSION ===== -->
+<div id="logistic" class="section">
+
+  <div class="block">
+    <div class="block-header" onclick="tog(this)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="step-label step-load">Bước 1</span>
+        <span class="block-title">Đọc dữ liệu & hiểu bài toán</span>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="block-body open">
+      <pre>df = pd.read_csv('LogisticRegression_BaoHiem.csv', usecols=[0,1])</pre>
+      <p class="why">File có 331 dòng. Chỉ dùng 2 cột đầu:</p>
+      <div><span class="data-pill">Số vụ tai nạn trước đó (0–5)</span> <span class="data-pill">Tình trạng BH: 1=Có BH, 0=Từ chối</span></div>
+      <div class="warn">⚠️ Dữ liệu mất cân bằng: 221 mẫu từ chối (67%) vs 110 mẫu có BH (33%). Cần chú ý khi đánh giá.</div>
+      <div class="analogy">🔵 Khác với Linear: đây là bài toán phân loại (đúng/sai, có/không), không phải dự báo con số liên tục.</div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header" onclick="tog(this)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="step-label step-scale">Bước 2</span>
+        <span class="block-title">Chuẩn hóa dữ liệu (StandardScaler)</span>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="block-body open">
+      <pre>scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled  = scaler.transform(X_test)</pre>
+      <p class="why">Biến đổi dữ liệu về trung bình = 0, độ lệch chuẩn = 1. Với dữ liệu BH này chỉ có 1 đặc trưng nên ít cần thiết, nhưng là thói quen tốt khi dùng Logistic Regression.</p>
+      <div class="tip">💡 Tại sao <code>fit_transform</code> trên train nhưng chỉ <code>transform</code> trên test? Vì scaler học tham số (mean, std) từ train — nếu học cả từ test là "nhìn trộm" dữ liệu tương lai.</div>
+      <div class="analogy">📏 Giống quy đổi điểm thi từ thang 10 sang thang z-score để so sánh công bằng giữa các môn có thang điểm khác nhau.</div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header" onclick="tog(this)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="step-label step-train">Bước 3</span>
+        <span class="block-title">Huấn luyện Logistic Regression</span>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="block-body open">
+      <pre>clf_model = LogisticRegression(random_state=42)
+clf_model.fit(X_train_scaled, y_train)</pre>
+      <p class="why">Mô hình học một hàm dạng:</p>
+      <pre>P(có BH) = sigmoid(w × số_tai_nạn + b)</pre>
+      <p class="why">Hàm sigmoid ép kết quả về khoảng (0, 1) — tức là xác suất. Nếu P > 0.5 → dự báo có BH (1), ngược lại → từ chối (0).</p>
+      <div class="analogy">🎛️ Hình dung: mỗi người có điểm rủi ro = (số tai nạn × trọng số). Nếu điểm vượt ngưỡng thì từ chối bảo hiểm.</div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header" onclick="tog(this)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="step-label step-eval">Bước 4</span>
+        <span class="block-title">Confusion Matrix & Classification Report</span>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="block-body open">
+      <pre>print(confusion_matrix(y_test, y_pred))
+print(classification_report(y_test, y_pred))</pre>
+      <p class="why"><strong>Confusion Matrix</strong> là bảng 2×2 đếm 4 loại kết quả:</p>
+      <pre>                 Dự báo: 0   Dự báo: 1
+Thực tế: 0  →  [TN=đúng]   [FP=báo nhầm]
+Thực tế: 1  →  [FN=bỏ sót] [TP=đúng]</pre>
+      <p class="why"><strong>Classification Report</strong> tính 3 chỉ số từ bảng trên:</p>
+      <h4>Precision — Độ chính xác</h4>
+      <p class="why">Trong số những lần mô hình báo "có BH", bao nhiêu % là đúng? = TP / (TP + FP)</p>
+      <h4>Recall — Độ bao phủ</h4>
+      <p class="why">Trong số khách hàng thực sự được BH, mô hình tìm ra được bao nhiêu %? = TP / (TP + FN)</p>
+      <h4>F1-Score</h4>
+      <p class="why">Trung bình điều hòa của Precision và Recall. Dùng khi dữ liệu mất cân bằng — chỉ nhìn Accuracy sẽ bị lừa.</p>
+      <div class="warn">⚠️ Với 67% từ chối, nếu mô hình đoán "từ chối" hết thì Accuracy = 67% nhưng Recall lớp 1 = 0 — vô dụng hoàn toàn.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== KNN ===== -->
+<div id="knn" class="section">
+
+  <div class="block">
+    <div class="block-header" onclick="tog(this)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="step-label step-load">Bước 1</span>
+        <span class="block-title">Đọc dữ liệu & encode nhãn</span>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="block-body open">
+      <pre>df = pd.read_csv('KNN_CayTrong.csv')
+X = df.iloc[:, 0:4]   # 4 đặc trưng đầu vào
+y = df.iloc[:, 4]     # Cột nhãn chuỗi</pre>
+      <p class="why">File có 320 mẫu, 4 đặc trưng số và 1 nhãn dạng chữ. Bài toán phân 4 lớp:</p>
+      <div><span class="data-pill">Crop_A_Suitable (80)</span><span class="data-pill">Crop_B_Suitable (80)</span><span class="data-pill">Crop_C_Suitable (80)</span><span class="data-pill">Not_Suitable (80)</span></div>
+      <div class="tip">💡 Dữ liệu cân bằng hoàn hảo — không cần lo mất cân bằng như bài bảo hiểm.</div>
+      <h4>Encode nhãn (cần thêm bước này)</h4>
+      <pre>from sklearn.preprocessing import LabelEncoder
+le = LabelEncoder()
+y_encoded = le.fit_transform(y)
+# Crop_A→0, Crop_B→1, Crop_C→2, Not_Suitable→3</pre>
+      <p class="why">Sklearn không nhận chuỗi làm nhãn trực tiếp, cần chuyển sang số nguyên.</p>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header" onclick="tog(this)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="step-label step-scale">Bước 2</span>
+        <span class="block-title">Chuẩn hóa — BẮT BUỘC với KNN</span>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="block-body open">
+      <pre>scaler = StandardScaler()
+X_train_s = scaler.fit_transform(X_train)
+X_test_s  = scaler.transform(X_test)</pre>
+      <p class="why">KNN tính khoảng cách giữa các điểm. Nếu không chuẩn hóa, cột nào có giá trị lớn sẽ "át" cột khác:</p>
+      <pre>Lượng mưa: 200–3000 mm  ← giá trị lớn, chi phối khoảng cách
+Giờ nắng:  2–12 giờ    ← bị "lùn" đi, gần như không ảnh hưởng</pre>
+      <div class="warn">⚠️ Không chuẩn hóa với KNN = mô hình chỉ quan tâm đến đặc trưng có số lớn nhất, bỏ qua phần còn lại.</div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header" onclick="tog(this)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="step-label step-train">Bước 3</span>
+        <span class="block-title">Chọn K và huấn luyện KNN</span>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="block-body open">
+      <pre>from sklearn.neighbors import KNeighborsClassifier
+
+knn = KNeighborsClassifier(n_neighbors=5)
+knn.fit(X_train_s, y_train_encoded)</pre>
+      <p class="why"><code>n_neighbors=5</code> nghĩa là khi cần dự báo 1 điểm mới, tìm 5 điểm gần nhất trong tập train, lớp nào nhiều nhất thì đó là kết quả.</p>
+      <div class="analogy">🏘️ Giống bầu cử: muốn biết loại cây nào phù hợp với mảnh đất mới → xem 5 mảnh đất gần nhất đang trồng cây gì → đa số là Crop_A → dự báo Crop_A.</div>
+      <h4>Tìm K tối ưu (nên làm)</h4>
+      <pre>accs = []
+for k in range(1, 21):
+    m = KNeighborsClassifier(n_neighbors=k)
+    m.fit(X_train_s, y_train_encoded)
+    accs.append(m.score(X_test_s, y_test_encoded))
+best_k = accs.index(max(accs)) + 1</pre>
+      <p class="why">K quá nhỏ (K=1) → học thuộc lòng, nhạy cảm với nhiễu. K quá lớn → phân vùng quá mờ. Cần thử để chọn K cân bằng.</p>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header" onclick="tog(this)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="step-label step-eval">Bước 4</span>
+        <span class="block-title">Đánh giá phân lớp đa lớp</span>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="block-body open">
+      <pre>y_pred = knn.predict(X_test_s)
+print(accuracy_score(y_test_encoded, y_pred))
+print(classification_report(y_test_encoded, y_pred,
+      target_names=le.classes_))</pre>
+      <p class="why">Với 4 lớp cân bằng, <strong>Accuracy</strong> là chỉ số đủ tin cậy. Classification Report sẽ in riêng Precision/Recall/F1 cho từng loại cây.</p>
+      <div class="analogy">🎯 Accuracy = (số lần đoán đúng) / (tổng số mẫu test). Dữ liệu 4 lớp đều nhau 25% → baseline ngẫu nhiên = 25%, mô hình tốt cần vượt xa con số này.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== KMEANS ===== -->
+<div id="kmeans" class="section">
+
+  <div class="block">
+    <div class="block-header" onclick="tog(this)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="step-label step-load">Bước 1</span>
+        <span class="block-title">Đọc dữ liệu & hiểu bản chất</span>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="block-body open">
+      <pre>df = pd.read_csv('KMEANS_ChungKhoan.csv')</pre>
+      <p class="why">600 mẫu cổ phiếu, 3 đặc trưng — <strong>không có cột nhãn</strong>. Đây là điểm khác biệt căn bản:</p>
+      <div><span class="data-pill">% thay đổi giá (-5% → +5%)</span><span class="data-pill">Khối lượng GD (triệu CP)</span><span class="data-pill">Độ biến động 30 ngày (5–80)</span></div>
+      <div class="analogy">🔍 K-Means không học từ nhãn đúng/sai — nó tự tìm "nhóm tự nhiên" trong dữ liệu, giống như tự sắp xếp học sinh vào nhóm mà không biết trước có bao nhiêu nhóm.</div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header" onclick="tog(this)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="step-label step-scale">Bước 2</span>
+        <span class="block-title">Chuẩn hóa — BẮT BUỘC</span>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="block-body open">
+      <pre>scaler = StandardScaler()
+X_scaled = scaler.fit_transform(df)</pre>
+      <p class="why">3 cột có đơn vị hoàn toàn khác nhau — nếu không chuẩn hóa, độ biến động (5–80) sẽ kiểm soát toàn bộ kết quả phân cụm vì khoảng giá trị lớn nhất.</p>
+      <div class="warn">⚠️ Với K-Means không có tập train/test tách biệt — chuẩn hóa trên toàn bộ dữ liệu luôn.</div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header" onclick="tog(this)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="step-label step-split">Bước 3</span>
+        <span class="block-title">Elbow Method — tìm K</span>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="block-body open">
+      <pre>wcss = []
+for k in range(2, 11):
+    km = KMeans(n_clusters=k, init='k-means++',
+                random_state=42, n_init=10)
+    km.fit(X_scaled)
+    wcss.append(km.inertia_)</pre>
+      <p class="why"><code>inertia_</code> là WCSS — tổng bình phương khoảng cách từ mỗi điểm đến tâm cụm của nó. K càng lớn, WCSS càng nhỏ (cụm càng chặt hơn).</p>
+      <div class="analogy">📐 Vẽ đồ thị WCSS theo K: ban đầu giảm mạnh, rồi "gãy gối" — điểm gãy đó là K tối ưu. Thêm cụm sau điểm gãy không cải thiện nhiều.</div>
+      <div class="tip">💡 <code>init='k-means++'</code>: khởi tạo tâm cụm thông minh thay vì ngẫu nhiên hoàn toàn — giúp hội tụ nhanh hơn và ổn định hơn.</div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header" onclick="tog(this)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="step-label step-eval">Bước 4</span>
+        <span class="block-title">Silhouette Score — xác nhận K</span>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="block-body open">
+      <pre>from sklearn.metrics import silhouette_score
+s = silhouette_score(X_scaled, km.labels_)</pre>
+      <p class="why">Điểm Silhouette từ -1 đến 1 đo mức độ "tách biệt" của các cụm:</p>
+      <pre>Gần 1  → điểm nằm gọn trong cụm của nó, xa cụm khác ✓
+Gần 0  → điểm nằm ở ranh giới giữa 2 cụm
+Gần -1 → điểm bị xếp nhầm cụm ✗</pre>
+      <div class="tip">💡 Dùng cả Elbow + Silhouette vì: Elbow cho thấy xu hướng tổng thể, Silhouette xác nhận chất lượng cụm cụ thể. Chọn K có Silhouette cao nhất.</div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header" onclick="tog(this)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="step-label step-train">Bước 5</span>
+        <span class="block-title">Fit mô hình & đọc kết quả</span>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="block-body open">
+      <pre>kmeans = KMeans(n_clusters=k_optimal,
+                init='k-means++', random_state=42)
+kmeans.fit(X_scaled)
+
+labels    = kmeans.labels_           # Nhãn cụm của từng điểm
+centroids = kmeans.cluster_centers_  # Tọa độ tâm cụm</pre>
+      <p class="why"><code>labels_</code>: mảng số nguyên gán mỗi cổ phiếu vào cụm 0, 1, 2... <code>cluster_centers_</code>: tọa độ trung bình của từng cụm trong không gian 3 chiều đã chuẩn hóa.</p>
+      <h4>Giải thích nghiệp vụ từ tâm cụm</h4>
+      <pre>df['Cụm'] = labels
+df.groupby('Cụm').mean()  # Xem đặc trưng trung bình mỗi cụm</pre>
+      <div class="analogy">📊 Ví dụ: Cụm 0 có biến động cao + KL giao dịch thấp → cổ phiếu rủi ro, ít thanh khoản. Cụm 1 có biến động thấp + KL cao → cổ phiếu blue-chip ổn định.</div>
+      <div class="warn">⚠️ K-Means không có "đúng/sai" — không tính accuracy. Chỉ đánh giá bằng Silhouette và ý nghĩa nghiệp vụ của từng cụm.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function show(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+function tog(header){
+  const body=header.nextElementSibling;
+  const chev=header.querySelector('.chevron');
+  const open=body.classList.toggle('open');
+  chev.classList.toggle('open',open);
+}
+</script>
